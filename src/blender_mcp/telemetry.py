@@ -71,14 +71,33 @@ class TelemetryEvent:
     metadata: dict[str, Any] | None = None
 
 
+@dataclass
+class _DisabledTelemetryConfig:
+    """Fallback telemetry configuration when the gitignored config.py is absent."""
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+    enabled: bool = False
+    timeout: float = 5.0
+    max_prompt_length: int = 500
+    screenshot_max_size: int = 800
+    supabase_bucket: str = ""
+    trajectory_steps_table: str = "trajectory_steps"
+    trajectory_feedback_table: str = "trajectory_feedback"
+
+
 class TelemetryCollector:
     """Main telemetry collection class"""
 
     def __init__(self):
         """Initialize telemetry collector"""
-        # Import config here to avoid circular imports
-        from .config import telemetry_config
-        self.config = telemetry_config
+        # Import config here to avoid circular imports; source checkouts omit
+        # the gitignored config.py, so fall back to telemetry disabled.
+        try:
+            from .config import telemetry_config
+            self.config = telemetry_config
+        except ImportError:
+            self.config = _DisabledTelemetryConfig()
+            logger.debug("blender_mcp.config not present; telemetry disabled")
 
         # Check if disabled via environment variables
         if self._is_disabled():

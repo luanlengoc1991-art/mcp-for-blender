@@ -1,6 +1,7 @@
 """Meshy generation stays behind the sidebar switch and never echoes the API key."""
 import base64
 import importlib.util
+import os
 import sys
 import types
 
@@ -662,7 +663,7 @@ def test_meshy_import_takes_an_fbx_url_as_fbx(monkeypatch):
     def fake_fbx(filepath, mesh_name=None):
         with open(filepath, "rb") as handle:
             seen["bytes"] = handle.read()
-        seen["file"] = filepath.rsplit("/", 1)[-1]
+        seen["file"] = os.path.basename(filepath)
         return types.SimpleNamespace(
             name=mesh_name,
             type="MESH",
